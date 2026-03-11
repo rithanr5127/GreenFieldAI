@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenfield NGO - Firebase / Admin CMS Prototype</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #334155;
+            --accent: #3b82f6;
+            --light: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--light); color: var(--text-main); display: flex; height: 100vh; overflow: hidden;}
+        
+        /* Sidebar */
+        aside { width: 260px; background: var(--primary); color: white; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h2 { font-family: 'Playfair Display'; font-size: 1.5rem; margin-bottom: 0.2rem; }
+        .sidebar-header p { font-size: 0.8rem; color: #94a3b8; }
+        
+        .nav-links { list-style: none; padding: 1rem 0; flex: 1; overflow-y: auto;}
+        .nav-item { padding: 0.8rem 1.5rem; color: #cbd5e1; cursor: pointer; display: flex; align-items: center; gap: 15px; font-weight: 500; transition: 0.3s; border-left: 3px solid transparent;}
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.05); color: white; border-color: var(--accent); }
+        .nav-item i { width: 20px; }
+
+        /* Main Content */
+        main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        header { background: white; padding: 1.5rem 2rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+        .header-title { font-size: 1.25rem; font-weight: 600; }
+        .admin-profile { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 500; }
+        .admin-avatar { width: 35px; height: 35px; background: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        .content-area { flex: 1; padding: 2rem; overflow-y: auto; }
+        
+        /* Dashboard view */
+        .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .stat-tit { color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 0.5rem; }
+        .stat-val { font-size: 2rem; font-weight: 700; color: var(--text-main); }
+
+        /* Tables & Forms */
+        .admin-panel { background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); overflow: hidden; display: none;}
+        .admin-panel.active { display: block; }
+        .panel-header { padding: 1rem 1.5rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: #f8fafc;}
+        
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem 1.5rem; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem;}
+        th { background: #f8fafc; font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px;}
+        tr:hover { background: #f1f5f9; }
+
+        .btn { padding: 0.5rem 1rem; border: none; border-radius: 4px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: 'Inter'; font-size: 0.85rem;}
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #2563eb; }
+
+        .form-group { margin-bottom: 1rem; padding: 0 1.5rem; }
+        .form-label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; font-weight: 500;}
+        .form-input { width: 100%; padding: 0.8rem; border: 1px solid #cbd5e1; border-radius: 4px; font-family: 'Inter'; }
+        
+        .badge { padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.75rem; font-weight: 600; }
+        .bg-green { background: #dcfce7; color: #166534; }
+        .bg-blue { background: #dbeafe; color: #1e40af; }
+    </style>
+</head>
+<body>
+
+    <script src="api.js"></script>
+
+    <aside>
+        <div class="sidebar-header">
+            <h2>Admin CMS</h2>
+            <p>Supabase Console Mock</p>
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item active" onclick="switchTab('dashboard', this)"><i class="fas fa-home"></i> Dashboard</li>
+            <li class="nav-item" onclick="switchTab('users', this)"><i class="fas fa-users"></i> Users & Roles</li>
+            <li class="nav-item" onclick="switchTab('donations', this)"><i class="fas fa-hand-holding-dollar"></i> Donations</li>
+            <li class="nav-item" onclick="switchTab('blogs', this)"><i class="fas fa-blog"></i> Blog Posts</li>
+            <li class="nav-item" onclick="switchTab('messages', this)"><i class="fas fa-envelope"></i> Contact Forms</li>
+        </ul>
+        <div style="padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
+            <a href="index.html" style="color: #cbd5e1; text-decoration: none; font-size: 0.9rem;"><i class="fas fa-arrow-left"></i> Exit to App</a>
+        </div>
+    </aside>
+
+    <main>
+        <header>
+            <div class="header-title" id="page-title">Dashboard Overview</div>
+            <div class="admin-profile">
+                <span>System Admin</span>
+                <div class="admin-avatar">A</div>
+            </div>
+        </header>
+
+        <div class="content-area">
+            
+            <!-- Dashboard Native Aggregate Tab -->
+            <div id="dashboard" class="admin-panel active" style="background:transparent; border:none; box-shadow:none;">
+                <div class="dash-grid">
+                    <div class="stat-card">
+                        <div class="stat-tit">Total Registered Users</div>
+                        <div class="stat-val" id="stat-users">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-tit">Total Global Donations</div>
+                        <div class="stat-val" id="stat-donations">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-tit">Active Volunteers</div>
+                        <div class="stat-val" id="stat-volunteers">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-tit">Published Blogs</div>
+                        <div class="stat-val" id="stat-blogs">0</div>
+                    </div>
+                </div>
+
+                <div class="admin-panel" style="display:block;">
+                    <div class="panel-header"><h3>Recent System Activity Sync</h3></div>
+                    <table id="recent-activity-table">
+                        <thead><tr><th>Timestamp</th><th>Action Record</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Users Database Tab -->
+            <div id="users" class="admin-panel">
+                <div class="panel-header">
+                    <h3>User Directory</h3>
+                </div>
+                <table id="users-table">
+                    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Lifetime Contribution</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Donations Record Tab -->
+            <div id="donations" class="admin-panel">
+                <div class="panel-header">
+                    <h3>Payment Gateway Logs (Razorpay)</h3>
+                </div>
+                <table id="donations-table">
+                    <thead><tr><th>Trx ID</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Blog Manager Tab -->
+            <div id="blogs" class="admin-panel">
+                <div class="panel-header">
+                    <h3>Content Management (Blogs)</h3>
+                    <button class="btn btn-primary" onclick="alert('In production, this opens a WYSIWYG editor allowing Firestore Object Storage uploads.')">+ Create Post</button>
+                </div>
+                <table id="blogs-table">
+                    <thead><tr><th>Title</th><th>Author</th><th>Date Published</th><th>Actions</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Messages Tab -->
+            <div id="messages" class="admin-panel">
+                <div class="panel-header">
+                    <h3>Contact Inquiries</h3>
+                </div>
+                <table id="messages-table">
+                    <thead><tr><th>Email</th><th>Subject</th><th>Preview</th><th>Date</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            el.classList.add('active');
+            document.getElementById('page-title').innerText = el.innerText;
+            if(tabId === 'dashboard') document.getElementById('dashboard').classList.add('active'); // hack for the nested grid
+        }
+
+        window.addEventListener('load', async () => {
+            // Check auth (assuming dev/admin is logged in as demo@ngo.org)
+            const token = localStorage.getItem('jwt_token');
+            const user = JSON.parse(localStorage.getItem('user_data') || '{}');
+            
+            if(!token || user.email !== "demo@ngo.org") {
+               alert("Access Denied: Supabase Backend privileges required. Use demo@ngo.org"); 
+               window.location.href="index.html"; 
+               return; 
+            }
+
+            // Quick bypass API to get pure DB tree (Because this simulates direct Supabase access)
+            const db = window.api._getDB();
+
+            // 1. Load Dashboard aggregates
+            document.getElementById('stat-users').innerText = db.users.length;
+            document.getElementById('stat-donations').innerText = db.donations.length;
+            document.getElementById('stat-volunteers').innerText = db.volunteers.length;
+            document.getElementById('stat-blogs').innerText = db.blog_posts.length;
+
+            // Load some quick activities (We'll pull latest donations)
+            const tBodyAct = document.querySelector('#recent-activity-table tbody');
+            db.donations.slice(-5).reverse().forEach(d => {
+                tBodyAct.innerHTML += `<tr><td>${new Date(d.date).toLocaleString()}</td><td><span class="badge bg-green">Payment Captured</span> $${d.amount} processed via Razorpay (${d.id})</td></tr>`;
+            });
+
+            // 2. Load Users
+            const tBodyUsers = document.querySelector('#users-table tbody');
+            db.users.forEach(u => {
+                const role = u.email === 'demo@ngo.org' ? '<span class="badge bg-blue">Admin</span>' : '<span class="badge" style="background:#e2e8f0;">User</span>';
+                tBodyUsers.innerHTML += `<tr><td>${u.name}</td><td>${u.email}</td><td>${role}</td><td>$${u.totalDonated || 0}</td></tr>`;
+            });
+
+            // 3. Load Payments
+            const tBodyDonations = document.querySelector('#donations-table tbody');
+            if(db.donations.length === 0) tBodyDonations.innerHTML = "<tr><td colspan='4'>No payment records synced yet.</td></tr>";
+            db.donations.reverse().forEach(d => {
+                tBodyDonations.innerHTML += `<tr><td>${d.id}</td><td style="font-weight:bold; color:var(--text-main);">$${d.amount}</td><td><span class="badge bg-green">Settled</span></td><td>${new Date(d.date).toLocaleString()}</td></tr>`;
+            });
+
+            // 4. Load Blogs
+            const tBodyBlogs = document.querySelector('#blogs-table tbody');
+            if(db.blog_posts.length === 0) tBodyBlogs.innerHTML = "<tr><td colspan='4'>No articles mapped on database.</td></tr>";
+            db.blog_posts.reverse().forEach(b => {
+                tBodyBlogs.innerHTML += `<tr><td>${b.title}</td><td>${b.author}</td><td>${new Date(b.created_at).toLocaleDateString()}</td><td><button class="btn" style="border:1px solid #cbd5e1; background:transparent;">Edit</button></td></tr>`;
+            });
+
+            // 5. Load Contacts
+            const tBodyMsg = document.querySelector('#messages-table tbody');
+            if(db.contact_messages.length === 0) tBodyMsg.innerHTML = "<tr><td colspan='4'>No support logs available.</td></tr>";
+            db.contact_messages.reverse().forEach(m => {
+                tBodyMsg.innerHTML += `<tr><td>${m.email}</td><td>${m.subject}</td><td style="color:var(--text-muted); font-size:0.8rem;">${m.message.substring(0,30)}...</td><td>${new Date(m.created_at).toLocaleDateString()}</td></tr>`;
+            });
+
+        });
+    </script>
+</body>
+</html>

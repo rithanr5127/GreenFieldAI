@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenfield NGO - Global Real-Time Portal</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2d6a4f">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3202/3202926.png">
+
+    <!-- Editorial Typography Pairing -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --primary-light: #40916c;
+            --secondary: #95d5b2;
+            --dark: #081c15;
+            --light: #f8f9fa;
+            --accent: #e76f51;
+            --text-main: #2b2d42;
+            --text-muted: #8d99ae;
+            --modal-bg: #ffffff;
+            --card-bg: #ffffff;
+        }
+
+        /* Dark Mode Extensions */
+        body.dark-mode {
+            --light: #0d1117;
+            --text-main: #e6edf3;
+            --text-muted: #8b949e;
+            --modal-bg: #161b22;
+            --card-bg: #161b22;
+            --dark: #010409;
+        }
+
+        /* --- Included from previous premium styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .logo {
+            font-family: 'Playfair Display', serif;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(231, 111, 81, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: var(--secondary);
+            transition: opacity 0.8s ease;
+        }
+
+        .preloader-leaf {
+            font-size: 3rem;
+            animation: pulse-leaf 1.5s infinite alternate;
+        }
+
+        @keyframes pulse-leaf {
+            0% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            background: rgba(8, 28, 21, 0.3);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        nav.scrolled {
+            padding: 1rem 5%;
+            background: rgba(8, 28, 21, 0.85);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links li a {
+            font-size: 0.95rem;
+            position: relative;
+            padding-bottom: 5px;
+        }
+
+        .nav-cta {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .user-profile {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            background: var(--secondary);
+            color: var(--dark);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+        }
+
+        .btn-wrapper {
+            display: inline-block;
+            padding: 10px;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            border: none;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            color: white;
+        }
+
+        .btn-outline:hover {
+            background: white;
+            color: var(--dark);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 10px 25px rgba(231, 111, 81, 0.3);
+        }
+
+        .btn-accent:hover {
+            box-shadow: 0 15px 35px rgba(231, 111, 81, 0.5);
+            background: #f28469;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed !important;
+        }
+
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 0 5%;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=2000&q=100') center/cover;
+            z-index: -2;
+            animation: slowZoom 25s linear infinite alternate;
+        }
+
+        @keyframes slowZoom {
+            0% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(1.1);
+            }
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(8, 28, 21, 0.4) 0%, rgba(8, 28, 21, 0.8) 100%);
+            z-index: -1;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-size: 5rem;
+            font-weight: 600;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1.2s cubic-bezier(0.25, 1, 0.5, 1) 0.5s;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.25, 1, 0.5, 1) 0.8s;
+        }
+
+        .hero-actions {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1s cubic-bezier(0.25, 1, 0.5, 1) 1.1s;
+        }
+
+        body.loaded .hero-title,
+        body.loaded .hero-subtitle,
+        body.loaded .hero-actions {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        section {
+            padding: 8rem 5%;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .impact {
+            background: var(--dark);
+            color: white;
+            padding: 6rem 5%;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 3rem;
+            position: relative;
+        }
+
+        .impact-item {
+            text-align: center;
+        }
+
+        .impact-item h2 {
+            font-size: 5rem;
+            color: var(--secondary);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            background: -webkit-linear-gradient(#95d5b2, #40916c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .impact-item p {
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ccc;
+        }
+
+        .live-dot {
+            height: 10px;
+            width: 10px;
+            background-color: #2Ecc71;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            animation: pulse-live 1.5s infinite;
+        }
+
+        @keyframes pulse-live {
+            0% {
+                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(46, 204, 113, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+            }
+        }
+
+        /* --- IMMERSIVE IMPACT CALCULATOR --- */
+        .calculator-section {
+            background: var(--card-bg);
+            padding: 6rem 5%;
+            text-align: center;
+        }
+
+        .calc-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--light);
+            padding: 3rem;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(141, 153, 174, 0.2);
+            transition: all 0.3s;
+        }
+
+        .calc-container:hover {
+            box-shadow: 0 20px 50px rgba(45, 106, 79, 0.1);
+            border-color: rgba(45, 106, 79, 0.3);
+        }
+
+        .calc-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .calc-header p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            background: transparent;
+            margin: 20px 0;
+        }
+
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: var(--secondary);
+            border-radius: 50px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            border: 4px solid white;
+            height: 30px;
+            width: 30px;
+            border-radius: 50px;
+            background: var(--primary);
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -11px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .calc-slider-val {
+            font-size: 3rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 1rem 0;
+        }
+
+        .calc-results {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .calc-card {
+            flex: 1;
+            min-width: 150px;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #eaeaea;
+            text-align: center;
+        }
+
+        body.dark-mode .calc-card {
+            background: var(--dark);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .calc-card i {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .calc-card h3 {
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 0.2rem;
+        }
+
+        .calc-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* --- GLOBAL REAL-TIME TICKER --- */
+        .live-ticker-container {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            z-index: 5000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+            /* Let clicks pass through */
+        }
+
+        .ticker-message {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            color: var(--dark);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border-left: 4px solid var(--accent);
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+
+            /* Animation starts off-screen and faded */
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .ticker-message.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .ticker-icon {
+            font-size: 1.5rem;
+        }
+
+        /* --- MODALS (AUTH & DONATE UI) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(8, 28, 21, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 6000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal {
+            background: white;
+            width: 90%;
+            max-width: 450px;
+            border-radius: 16px;
+            padding: 3rem;
+            position: relative;
+            transform: translateY(50px);
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            padding: 10px;
+            z-index: 10;
+            cursor: none;
+        }
+
+        .close-btn:hover {
+            color: var(--dark);
+        }
+
+        .modal-header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .modal-header h2 {
+            font-size: 2rem;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Auth Tabs */
+        .auth-tabs {
+            display: flex;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 2rem;
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding-bottom: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.3s;
+        }
+
+        .auth-tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: -2px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s;
+            background: var(--light);
+            color: var(--text-main);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--card-bg);
+        }
+
+        /* Donation Tiers */
+        .donation-tiers {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tier-btn {
+            flex: 1;
+            padding: 0.8rem;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            background: var(--card-bg);
+            font-weight: 600;
+            color: var(--text-main);
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .tier-btn.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .sys-msg {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .sys-msg.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .sys-msg.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* --- FLOATING SOCIAL SIDEBAR --- */
+        .social-sidebar {
+            position: fixed;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            background: rgba(8, 28, 21, 0.9);
+            backdrop-filter: blur(5px);
+            border-radius: 0 10px 10px 0;
+            padding: 10px 0;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .social-sidebar a {
+            color: white;
+            font-size: 1.25rem;
+            padding: 12px 15px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .social-sidebar a:hover {
+            color: var(--accent);
+            transform: scale(1.1) translateX(5px);
+        }
+
+        /* Tooltip for floating bar */
+        .social-sidebar a::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--dark);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            margin-left: 10px;
+        }
+
+        .social-sidebar a:hover::after {
+            opacity: 1;
+        }
+
+        /* Footer Social Icons */
+        .footer-socials {
+            display: flex;
+            gap: 15px;
+            margin-top: 1.5rem;
+        }
+
+        .footer-socials a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .footer-socials a:hover {
+            background: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        /* Future Tools Floating Controls */
+        .floating-controls {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 15px;
+            z-index: 5000;
+        }
+
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid rgba(141, 153, 174, 0.3);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.1);
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .lang-menu {
+            position: absolute;
+            bottom: 60px;
+            right: 0;
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+            border: 1px solid rgba(141, 153, 174, 0.3);
+            white-space: nowrap;
+            padding: 10px;
+        }
+
+        .lang-menu.show {
+            display: flex;
+        }
+
+        /* Googe Translate overrides */
+        .goog-te-gadget {
+            font-family: 'Inter', sans-serif !important;
+            font-size: 0 !important;
+            color: transparent !important;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .goog-te-gadget .goog-te-combo {
+            margin: 0 !important;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(141, 153, 174, 0.3);
+            background: var(--card-bg);
+            color: var(--text-main);
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .goog-logo-link {
+            display: none !important;
+        }
+
+        .goog-te-gadget span {
+            display: none !important;
+        }
+
+        body {
+            top: 0 !important;
+        }
+
+        /* Prevents google top bar shift */
+        .skiptranslate.goog-te-banner-frame {
+            display: none !important;
+        }
+
+        /* Disable custom cursor on small devices */
+        @media (max-width: 768px) {
+            * {
+                cursor: auto !important;
+            }
+
+            .cursor-dot,
+            .cursor-outline {
+                display: none;
+            }
+
+            .hero-title {
+                font-size: 3rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .live-ticker-container {
+                bottom: 1rem;
+                left: 1rem;
+                right: 1rem;
+            }
+
+            .social-sidebar {
+                display: none;
+            }
+
+            .floating-controls {
+                bottom: 1rem;
+                right: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- MOCK BACKEND DATA API SCRIPT -->
+    <script src="api.js"></script>
+
+    <!-- Global Connection Preloader -->
+    <div id="preloader">
+        <div class="preloader-leaf">🌿</div>
+        <p style="margin-top: 1rem; letter-spacing: 2px; font-size: 0.9rem;">CONNECTING TO GLOBAL SERVERS...</p>
+    </div>
+
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <!-- Sticky Floating Social Sidebar -->
+    <div class="social-sidebar">
+        <a href="https://instagram.com" target="_blank" class="hover-target" data-tooltip="Instagram"
+            style="color: #E1306C;"><i class="fab fa-instagram"></i></a>
+        <a href="https://wa.me/1234567890" target="_blank" class="hover-target" data-tooltip="WhatsApp"
+            style="color: #25D366;"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://facebook.com" target="_blank" class="hover-target" data-tooltip="Facebook"
+            style="color: #1877F2;"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://github.com" target="_blank" class="hover-target" data-tooltip="GitHub" style="color: #fff;"><i
+                class="fab fa-github"></i></a>
+        <a href="mailto:contact@greenfieldapp.org" class="hover-target"
+            data-tooltip="Email Us: contact@greenfieldapp.org" style="color: var(--secondary);"><i
+                class="fas fa-envelope"></i></a>
+    </div>
+
+    <nav id="navbar">
+        <div class="logo">Greenfield.</div>
+        <ul class="nav-links">
+            <li><a href="#" class="hover-target">Our Mission</a></li>
+            <li><a href="programs.html" class="hover-target">Programs Map</a></li>
+            <li><a href="leaderboard.html" class="hover-target">Global Board</a></li>
+            <li><a href="#impact-section" class="hover-target">Live Impact</a></li>
+        </ul>
+        <div class="nav-cta">
+            <!-- Logged OUT State -->
+            <div id="nav-logged-out" style="display: flex; gap: 1rem; align-items: center;">
+                <div class="btn-wrapper magnetic"><button class="btn btn-outline hover-target"
+                        onclick="openModal('authModal')">Member Login</button></div>
+                <div class="btn-wrapper magnetic"><button class="btn btn-accent hover-target"
+                        onclick="openModal('donateModal')">Fund the Future</button></div>
+            </div>
+
+            <!-- Logged IN State -->
+            <div id="nav-logged-in" class="user-profile">
+                <span id="nav-username">Hello, User</span>
+                <a href="dashboard.html" title="View Member Dashboard">
+                    <div class="user-avatar hover-target" id="nav-avatar" style="cursor: none;">U</div>
+                </a>
+                <div class="btn-wrapper magnetic"><button class="btn btn-accent hover-target"
+                        onclick="openModal('donateModal')">Donate</button></div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">Cultivating a Resilient Planet.</h1>
+            <p class="hero-subtitle">We merge grassroots action with global strategy to restore ecosystems and empower
+                communities worldwide.</p>
+            <div class="hero-actions">
+                <div class="btn-wrapper magnetic"><button class="btn btn-outline hover-target"
+                        onclick="openModal('authModal')" style="border-width: 2px;">Join Global Network</button></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- LIVE IMPACT API DASHBOARD -->
+    <section class="impact" id="impact-section">
+        <div
+            style="position: absolute; top: 2rem; left: 50%; transform: translateX(-50%); font-size: 0.85rem; letter-spacing: 2px; color: #fff; background: rgba(255,255,255,0.1); padding: 0.5rem 1rem; border-radius: 50px;">
+            <span class="live-dot"></span> LIVE GLOBAL FEED
+        </div>
+        <div class="impact-item reveal" style="margin-top: 3rem;">
+            <h2><span class="counter" id="live-trees" data-target="0">0</span>+</h2>
+            <p>Trees Planted</p>
+        </div>
+        <div class="impact-item reveal" style="transition-delay: 0.2s; margin-top: 3rem;">
+            <h2><span class="counter" id="live-projects" data-target="0">0</span></h2>
+            <p>Active Regions</p>
+        </div>
+        <div class="impact-item reveal" style="transition-delay: 0.4s; margin-top: 3rem;">
+            <h2><span class="counter" id="live-volunteers" data-target="0">0</span>+</h2>
+            <p>Global Volunteers</p>
+        </div>
+    </section>
+
+    <!-- IMMERSIVE IMPACT CALCULATOR -->
+    <section class="calculator-section reveal" id="calc-section">
+        <div class="calc-container">
+            <div class="calc-header">
+                <h2>Visualize Your Impact</h2>
+                <p>Drag the slider to see how your contribution changes the world instantly.</p>
+            </div>
+
+            <div class="calc-slider-val" id="calc-amount-display">$50</div>
+            <input type="range" class="hover-target" id="impact-slider" min="5" max="1000" value="50" step="5">
+
+            <div class="calc-results">
+                <div class="calc-card">
+                    <i class="fas fa-tree" style="color: #2Ecc71;"></i>
+                    <h3 id="calc-res-trees">10</h3>
+                    <p>Canopy Trees Planted</p>
+                </div>
+                <div class="calc-card">
+                    <i class="fas fa-tint" style="color: #3498db;"></i>
+                    <h3 id="calc-res-water">2</h3>
+                    <p>Months of Clean Water</p>
+                </div>
+                <div class="calc-card">
+                    <i class="fas fa-book-open" style="color: #f39c12;"></i>
+                    <h3 id="calc-res-edu">5</h3>
+                    <p>Days of Eco-Education</p>
+                </div>
+            </div>
+            <button class="btn btn-accent hover-target"
+                style="margin-top: 2rem; width: 100%; font-size:1.1rem; padding: 1rem;"
+                onclick="prefillDonateFromCalc()">Contribute this Impact</button>
+        </div>
+    </section>
+
+    <!-- REAL-TIME WEBSOCKET TICKER CONTAINER -->
+    <div class="live-ticker-container" id="ticker-container">
+        <!-- Live messages get prepended here by javascript -->
+    </div>
+
+    <!-- FUTURE READY GLOBALS: Dark Mode & i18n Toggles -->
+    <div class="floating-controls">
+        <div style="position: relative;">
+            <button class="control-btn hover-target" id="lang-toggle-btn"
+                onclick="document.getElementById('lang-dropdown').classList.toggle('show')"><i
+                    class="fas fa-globe"></i></button>
+            <div class="lang-menu" id="lang-dropdown">
+                <div id="google_translate_element"></div>
+            </div>
+        </div>
+        <button class="control-btn hover-target" onclick="toggleDarkMode()"><i class="fas fa-moon"
+                id="theme-icon"></i></button>
+    </div>
+
+    <!-- UI MODALS -->
+
+    <!-- AUTHENTICATION (LOGIN/SIGNUP) MODAL -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal">
+            <span class="close-btn hover-target" onclick="closeModal('authModal')">&times;</span>
+            <div class="modal-header">
+                <h2>Global Access</h2>
+                <p>Welcome to the Greenfield Worldwide Network.</p>
+            </div>
+
+            <div class="auth-tabs">
+                <div class="auth-tab active hover-target" id="tab-login" onclick="switchAuthTab('login')">Login</div>
+                <div class="auth-tab hover-target" id="tab-signup" onclick="switchAuthTab('signup')">Create Account
+                </div>
+            </div>
+
+            <form id="authForm">
+                <!-- Signup only field -->
+                <div class="form-group" id="group-name" style="display:none;">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="authName" class="form-input" placeholder="Jane Doe">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" id="authEmail" class="form-input" value="demo@ngo.org" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="authPass" class="form-input" value="password123" required>
+                </div>
+
+                <button type="submit" class="btn btn-accent hover-target"
+                    style="width: 100%; text-align: center; margin-top: 1rem;" id="authBtnSubmit">Authenticate</button>
+                <div id="authMsg"></div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- DONATE MODAL -->
+    <div class="modal-overlay" id="donateModal">
+        <div class="modal">
+            <span class="close-btn hover-target" onclick="closeModal('donateModal')">&times;</span>
+            <div class="modal-header">
+                <h2>Secure Drop</h2>
+                <p>Protected by 256-bit encryption (Razorpay Secure Checkout)</p>
+            </div>
+
+            <form id="donateForm">
+                <div class="donation-tiers">
+                    <div class="tier-btn active hover-target" onclick="setTier(this, 25)">$25</div>
+                    <div class="tier-btn hover-target" onclick="setTier(this, 50)">$50</div>
+                    <div class="tier-btn hover-target" onclick="setTier(this, 100)">$100</div>
+                    <div class="tier-btn hover-target" onclick="setTier(this, 'Custom')">Custom</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Amount (USD)</label>
+                    <input type="number" id="donateAmt" class="form-input" value="25" min="5" required>
+                </div>
+
+                <button type="submit" class="btn btn-accent hover-target"
+                    style="width: 100%; text-align: center; margin-top: 1rem;">Complete Donation</button>
+                <div id="donateMsg"></div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- FOOTER -->
+    <footer>
+        <div style="background: var(--dark); color: white; padding: 4rem 5%; text-align: center;">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 1rem;">Greenfield App.
+            </h2>
+            <p style="color: #8d99ae; font-size: 0.95rem; margin-bottom: 2rem;">Connecting the world to restore our
+                planet's ecosystems.</p>
+
+            <div class="footer-socials" style="display: flex; gap: 15px; justify-content: center; margin-bottom: 2rem;">
+                <a href="https://instagram.com" target="_blank" class="hover-target"
+                    style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.1); color: white; transition: all 0.3s;"><i
+                        class="fab fa-instagram"></i></a>
+                <a href="https://wa.me/1234567890" target="_blank" class="hover-target"
+                    style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.1); color: white; transition: all 0.3s;"><i
+                        class="fab fa-whatsapp"></i></a>
+                <a href="https://facebook.com" target="_blank" class="hover-target"
+                    style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.1); color: white; transition: all 0.3s;"><i
+                        class="fab fa-facebook-f"></i></a>
+                <a href="https://github.com" target="_blank" class="hover-target"
+                    style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.1); color: white; transition: all 0.3s;"><i
+                        class="fab fa-github"></i></a>
+                <a href="mailto:contact@greenfieldapp.org" class="hover-target"
+                    style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.1); color: white; transition: all 0.3s;"><i
+                        class="fas fa-envelope"></i></a>
+            </div>
+
+            <p style="color: #8d99ae; font-size: 0.85rem;">Official Connect: <a href="mailto:contact@greenfieldapp.org"
+                    style="color: var(--secondary);">contact@greenfieldapp.org</a> | <a href="admin.html"
+                    style="color: var(--secondary); opacity:0.5;">Admin CMS</a></p>
+        </div>
+    </footer>
+
+    <script>
+        // --- CUSTOM CURSOR ---
+        const dot = document.getElementById('cursor-dot');
+        const outline = document.getElementById('cursor-outline');
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX; const posY = e.clientY;
+            dot.style.left = `${posX}px`; dot.style.top = `${posY}px`;
+            outline.animate({ left: `${posX}px`, top: `${posY}px` }, { duration: 500, fill: "forwards" });
+        });
+        document.querySelectorAll('.hover-target').forEach(t => {
+            t.addEventListener('mouseenter', () => { outline.style.width = '60px'; outline.style.height = '60px'; outline.style.borderColor = 'var(--primary)'; });
+            t.addEventListener('mouseleave', () => { outline.style.width = '40px'; outline.style.height = '40px'; outline.style.borderColor = 'rgba(231, 111, 81, 0.5)'; });
+        });
+
+        // --- BACKEND API INTEGRATIONS ---
+
+        // 1. Fetch Live Stats on Load & Initialize Auth state
+        window.addEventListener('load', async () => {
+            try {
+                if (!window.api) throw new Error("Mock API not found");
+
+                // Check logged in state (if we saved it via mock session)
+                if (localStorage.getItem('jwt_token')) {
+                    applyLoggedInState(JSON.parse(localStorage.getItem('user_data')));
+                }
+
+                // Fetch Database Data for Stats
+                const response = await window.api.getLiveStats();
+                const dbStats = response.data;
+
+                // Update DOM targets
+                document.getElementById('live-trees').setAttribute('data-target', dbStats.trees);
+                document.getElementById('live-projects').setAttribute('data-target', dbStats.projects);
+                document.getElementById('live-volunteers').setAttribute('data-target', dbStats.volunteers);
+
+            } catch (err) { console.error("API Error Fetching Stats", err); }
+
+            // Remove Preloader
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => { preloader.style.opacity = '0'; setTimeout(() => { preloader.style.display = 'none'; document.body.classList.add('loaded'); }, 800); }, 500);
+        });
+
+        /* --- AUTHENTICATION STATE & LOGIC --- */
+        let currentAuthMode = 'login'; // 'login' or 'signup'
+
+        function switchAuthTab(mode) {
+            currentAuthMode = mode;
+            document.getElementById('tab-login').classList.remove('active');
+            document.getElementById('tab-signup').classList.remove('active');
+
+            document.getElementById(`tab-${mode}`).classList.add('active');
+            document.getElementById('group-name').style.display = mode === 'signup' ? 'block' : 'none';
+            document.getElementById('authBtnSubmit').innerText = mode === 'signup' ? 'Register Account' : 'Secure Login';
+
+            // Clear prior errors
+            document.getElementById('authMsg').className = "sys-msg";
+            document.getElementById('authMsg').innerHTML = "";
+        }
+
+        document.getElementById('authForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('authBtnSubmit');
+            const msgBox = document.getElementById('authMsg');
+
+            const email = document.getElementById('authEmail').value;
+            const pass = document.getElementById('authPass').value;
+
+            btn.innerHTML = '<span class="spinner"></span> Establishing Secure Connection...';
+            btn.disabled = true;
+            msgBox.className = "sys-msg";
+
+            try {
+                let apiResponse;
+                if (currentAuthMode === 'login') {
+                    apiResponse = await window.api.login(email, pass);
+                } else {
+                    const name = document.getElementById('authName').value;
+                    apiResponse = await window.api.register(name, email, pass);
+                }
+
+                // Store simulated JWT in local storage for permanent sync
+                localStorage.setItem('jwt_token', apiResponse.token);
+                localStorage.setItem('user_data', JSON.stringify(apiResponse.user));
+
+                msgBox.className = "sys-msg success";
+                msgBox.innerHTML = `<strong>Success!</strong> ${currentAuthMode === 'login' ? 'Auth token granted.' : apiResponse.message}`;
+
+                // Log the user into the Navbar UI
+                applyLoggedInState(apiResponse.user);
+
+                // Auto close modal slightly after success
+                setTimeout(() => closeModal('authModal'), 1500);
+
+            } catch (error) {
+                btn.innerHTML = currentAuthMode === 'signup' ? 'Register Account' : 'Secure Login';
+                btn.disabled = false;
+                msgBox.className = "sys-msg error";
+                msgBox.innerHTML = `<strong>Error:</strong> ${error.message}`;
+            }
+        });
+
+        function applyLoggedInState(user) {
+            document.getElementById('nav-logged-out').style.display = 'none';
+            document.getElementById('nav-logged-in').style.display = 'flex';
+            document.getElementById('nav-username').innerText = `Welcome, ${user.name.split(' ')[0]}`;
+            document.getElementById('nav-avatar').innerText = user.name.charAt(0).toUpperCase();
+
+            // Re-bind hover interactions since we revealed new elements
+            document.querySelectorAll('.hover-target').forEach(t => {
+                const outline = document.getElementById('cursor-outline');
+                t.addEventListener('mouseenter', () => { outline.style.width = '60px'; outline.style.height = '60px'; outline.style.borderColor = 'var(--primary)'; });
+                t.addEventListener('mouseleave', () => { outline.style.width = '40px'; outline.style.height = '40px'; outline.style.borderColor = 'rgba(231, 111, 81, 0.5)'; });
+            });
+        }
+
+
+        /* --- WEBSOCKET "REAL-TIME" LISTENER --- */
+        // Listens for custom WSS events broadcasted by our mock backend
+        window.addEventListener('global-stream-event', (e) => {
+            const eventData = e.detail;
+
+            // Build the DOM element for the floating ticker box
+            const tickerContainer = document.getElementById('ticker-container');
+            const newBox = document.createElement('div');
+            newBox.className = 'ticker-message';
+            newBox.innerHTML = `<span class="ticker-icon">${eventData.icon}</span> <span>${eventData.msg}</span>`;
+
+            // Prepend so new items show at the top
+            tickerContainer.prepend(newBox);
+
+            // Trigger animation
+            setTimeout(() => { newBox.classList.add('visible'); }, 50);
+
+            // Pop it off screen and remove from DOM after 6 seconds naturally
+            setTimeout(() => {
+                newBox.classList.remove('visible');
+                setTimeout(() => { newBox.remove(); }, 500); // Wait for transiton
+            }, 6000);
+        });
+
+
+        // --- UI Modal Controls & Donations ---
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            // Form resets
+            if (id === 'donateModal') { document.getElementById('donateMsg').className = "sys-msg"; document.getElementById('donateMsg').innerHTML = ""; document.querySelector('#donateForm button').disabled = false; document.querySelector('#donateForm button').innerHTML = "Complete Donation"; }
+            if (id === 'authModal') { document.getElementById('authMsg').className = "sys-msg"; document.getElementById('authMsg').innerHTML = ""; document.getElementById('authBtnSubmit').disabled = false; document.getElementById('authBtnSubmit').innerText = currentAuthMode === 'signup' ? 'Register Account' : 'Secure Login'; }
+        }
+
+        function setTier(el, val) {
+            document.querySelectorAll('.tier-btn').forEach(btn => btn.classList.remove('active'));
+            el.classList.add('active');
+            const amtInput = document.getElementById('donateAmt');
+            if (val !== 'Custom') { amtInput.value = val; amtInput.disabled = false; } else { amtInput.value = ''; amtInput.focus(); }
+        }
+
+        document.getElementById('donateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const msgBox = document.getElementById('donateMsg');
+            const amt = document.getElementById('donateAmt').value;
+
+            btn.innerHTML = '<span class="spinner"></span> Validating...';
+            btn.disabled = true;
+            msgBox.className = "sys-msg";
+
+            try {
+                // Determine user state for Razorpay Prefill
+                const token = localStorage.getItem('jwt_token');
+                const userData = localStorage.getItem('user_data') ? JSON.parse(localStorage.getItem('user_data')) : null;
+                const email = userData ? userData.email : 'donor@global.org';
+                const name = userData ? userData.name : 'Global Contributor';
+
+                // --- RAZORPAY INTEGRATION OPTIONS ---
+                const options = {
+                    "key": "rzp_test_dummykey123456", // Test Key for Prototype
+                    "amount": parseFloat(amt) * 100, // Amount in cents/paise
+                    "currency": "USD",
+                    "name": "Greenfield NGO",
+                    "description": "Funding global ecosystem recovery",
+                    "image": "https://cdn-icons-png.flaticon.com/512/3202/3202926.png",
+                    "handler": async function (response) {
+                        // This fires when Razorpay window closes successfully
+                        btn.innerHTML = '<span class="spinner"></span> Syncing...';
+                        try {
+                            // Proceed to Native Database Update
+                            const apiResponse = await window.api.processDonation({ amount: parseFloat(amt), rzpId: response.razorpay_payment_id }, token, email);
+
+                            btn.innerHTML = 'Success!';
+                            msgBox.className = "sys-msg success";
+                            msgBox.innerHTML = `Transaction Verified: ${apiResponse.transactionId}`;
+
+                            // Update live counter locally
+                            const treeElement = document.getElementById('live-trees');
+                            let currentTrees = parseInt(treeElement.innerText.replace(/,/g, ''));
+                            treeElement.innerText = (currentTrees + Math.floor(amt / 5)).toLocaleString();
+                        } catch (err) {
+                            btn.innerHTML = 'Complete Donation';
+                            btn.disabled = false;
+                            msgBox.className = "sys-msg error";
+                            msgBox.innerHTML = err.message || "Database update failed after payment.";
+                        }
+                    },
+                    "prefill": {
+                        "name": name,
+                        "email": email
+                    },
+                    "theme": {
+                        "color": "#2d6a4f"
+                    }
+                };
+
+                // Initialize and Open Razorpay
+                const rzp = new window.Razorpay(options);
+
+                rzp.on('payment.failed', function (response) {
+                    btn.innerHTML = 'Complete Donation';
+                    btn.disabled = false;
+                    msgBox.className = "sys-msg error";
+                    msgBox.innerHTML = `Payment Cancelled or Failed: ${response.error.description}`;
+                });
+
+                rzp.open();
+            } catch (error) {
+                btn.innerHTML = 'Try Again';
+                btn.disabled = false;
+                msgBox.className = "sys-msg error";
+                msgBox.innerHTML = "Razorpay SDK failed to initialize.";
+                console.error(error);
+            }
+        });
+
+        // --- Counters Animation (Scroll trigger) ---
+        const counterObserver = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                document.querySelectorAll('.counter').forEach(counter => {
+                    const target = +counter.getAttribute('data-target');
+                    if (target === 0) return;
+                    const duration = 2000; const increment = target / (duration / 16);
+                    let current = 0;
+                    const updateCounter = () => {
+                        current += increment;
+                        if (current < target) { counter.innerText = Math.ceil(current).toLocaleString(); requestAnimationFrame(updateCounter); }
+                        else { counter.innerText = target.toLocaleString(); }
+                    };
+                    updateCounter();
+                });
+                counterObserver.disconnect();
+            }
+        });
+        counterObserver.observe(document.getElementById('impact-section'));
+
+        // --- Future-Ready Integrations ---
+
+        // Interactive Impact Calculator Engine
+        const slider = document.getElementById('impact-slider');
+        const amountDisplay = document.getElementById('calc-amount-display');
+        const treeRes = document.getElementById('calc-res-trees');
+        const waterRes = document.getElementById('calc-res-water');
+        const eduRes = document.getElementById('calc-res-edu');
+
+        slider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            amountDisplay.innerText = `$${val}`;
+
+            // Mathematical Conversion Logic
+            // $5 = 1 Tree, $25 = 1 Month Water, $10 = 1 Day Edu
+            treeRes.innerText = Math.floor(val / 5).toLocaleString();
+            waterRes.innerText = (val / 25).toFixed(1).replace('.0', '');
+            eduRes.innerText = Math.floor(val / 10).toLocaleString();
+        });
+
+        function prefillDonateFromCalc() {
+            const val = document.getElementById('impact-slider').value;
+            openModal('donateModal');
+            // Auto-fill the custom donation tier
+            const customBtn = document.querySelector('.tier-btn:contains("Custom")') || document.querySelectorAll('.tier-btn')[3];
+            setTier(customBtn, 'Custom');
+            document.getElementById('donateAmt').value = val;
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            document.getElementById('theme-icon').className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        // Load preference immediately
+        if (localStorage.getItem('theme') === 'dark') { toggleDarkMode(); }
+
+        // Initialize Google Translate
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+        }
+
+        // Toggle visibility click outside
+        document.addEventListener('click', (e) => {
+            const btn = document.getElementById('lang-toggle-btn');
+            const menu = document.getElementById('lang-dropdown');
+            if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+                menu.classList.remove('show');
+            }
+        });
+
+        // --- PWA Service Worker Registration ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(registration => { console.log('🟢 PWA ServiceWorker successfully registered!', registration.scope); })
+                    .catch(err => { console.log('🔴 PWA ServiceWorker registration failed: ', err); });
+            });
+        }
+    </script>
+    <!-- Google Translate Script API -->
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <!-- Razorpay Checkout SDK -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+</body>
+
+</html>

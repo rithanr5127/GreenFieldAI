@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenfield NGO - Interactive Programs Map</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2d6a4f">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3202/3202926.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --secondary: #95d5b2;
+            --dark: #081c15;
+            --light: #f8f9fa;
+            --accent: #e76f51;
+            --text-main: #2b2d42;
+            --text-muted: #8d99ae;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--light); color: var(--text-main); font-family: 'Inter', sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+        h1, h2, h3, .logo { font-family: 'Playfair Display', serif; }
+        a { text-decoration: none; color: inherit; }
+
+        /* --- Minimal Navbar --- */
+        nav { background: white; padding: 1.2rem 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.05); z-index: 1000; position: relative; }
+        .logo { font-size: 1.8rem; font-weight: 700; color: var(--dark); }
+        .nav-links { display: flex; gap: 2rem; list-style: none; font-weight: 500; }
+        .nav-links a:hover { color: var(--primary); }
+
+        /* --- Main Layout: Map + Sidebar --- */
+        .app-container { display: flex; flex: 1; overflow: hidden; }
+        
+        /* Map Section */
+        #map { flex: 2; height: 100%; background: #e0e0e0; position: relative; z-index: 1;}
+
+        /* Sidebar Section */
+        .sidebar { flex: 1; background: white; height: 100%; display: flex; flex-direction: column; box-shadow: -5px 0 30px rgba(0,0,0,0.05); z-index: 10; min-width: 350px; max-width: 450px; }
+        
+        .sidebar-header { padding: 2rem; border-bottom: 1px solid #f0f0f0; background: var(--dark); color: white;}
+        .sidebar-header h2 { font-size: 2rem; margin-bottom: 0.5rem; }
+        .sidebar-header p { color: var(--secondary); font-size: 0.9rem; }
+
+        .filters { display: flex; gap: 10px; margin-top: 1rem; }
+        .filter-btn { padding: 0.5rem 1rem; border: 1px solid rgba(255,255,255,0.3); border-radius: 50px; background: transparent; color: white; cursor: pointer; font-size: 0.85rem; font-family: 'Inter'; transition: 0.3s; }
+        .filter-btn.active, .filter-btn:hover { background: var(--secondary); color: var(--dark); border-color: var(--secondary); font-weight: 600; }
+
+        .program-list { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+
+        /* Program Cards */
+        .program-card { display: flex; flex-direction: column; border: 1px solid #eaeaea; border-radius: 12px; overflow: hidden; cursor: pointer; transition: 0.3s; background: white;}
+        .program-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.08); border-color: var(--secondary); }
+        .program-card.active { border: 2px solid var(--primary); box-shadow: 0 10px 25px rgba(45, 106, 79, 0.2); }
+        
+        .card-img { width: 100%; height: 140px; object-fit: cover; }
+        .card-content { padding: 1.2rem; }
+        .card-tag { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .tag-planting { background: #e8f5e9; color: #2e7d32; }
+        .tag-water { background: #e3f2fd; color: #1565c0; }
+        .tag-education { background: #fff3e0; color: #ef6c00; }
+
+        .card-content h3 { font-size: 1.2rem; margin-bottom: 0.2rem; color: var(--dark); }
+        .card-content p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.4; }
+        
+        .join-btn { width: 100%; background: var(--light); border: none; padding: 0.6rem; border-radius: 8px; font-weight: 600; color: var(--primary); cursor: pointer; transition: 0.2s; }
+        .join-btn:hover { background: var(--primary); color: white; }
+
+        /* Custom Leaflet Popup */
+        .leaflet-popup-content-wrapper { border-radius: 12px; padding: 0; overflow: hidden; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);}
+        .leaflet-popup-content { margin: 0; min-width: 200px; }
+        .popup-img { width: 100%; height: 100px; object-fit: cover; }
+        .popup-text { padding: 1rem; }
+        .popup-text h3 { font-family: 'Playfair Display'; margin-bottom: 5px; color: var(--dark); font-size: 1.1rem; }
+        .popup-text p { font-size: 0.85rem; color: #666; margin-bottom: 10px;}
+        .popup-btn { display: block; text-align: center; background: var(--accent); color: white; padding: 5px; border-radius: 4px; font-weight: 600; text-decoration: none; font-size: 0.85rem;}
+
+        #loader { position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.9); z-index: 2000; display: flex; justify-content: center; align-items: center; flex-direction: column;}
+        .spinner { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 768px) {
+            .app-container { flex-direction: column-reverse; }
+            #map { flex: 1; }
+            .sidebar { flex: 1; max-width: 100%; }
+            .sidebar-header { padding: 1rem; }
+            .program-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; }
+            .program-card { min-width: 250px; scroll-snap-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="api.js"></script>
+
+    <div id="loader"><div class="spinner"></div><p style="margin-top:1rem; font-weight:600; color:var(--dark);">Loading Map Data...</p></div>
+
+    <nav>
+        <a href="index.html" class="logo">Greenfield.</a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="programs.html" style="color: var(--primary);">Programs Map</a></li>
+        </ul>
+        <a href="index.html" style="font-weight: 600; color: var(--accent);">&#8592; Back to Portal</a>
+    </nav>
+
+    <div class="app-container">
+        
+        <!-- Interactive Map -->
+        <div id="map"></div>
+
+        <!-- Dynamic Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Active Missions</h2>
+                <p>Explore our global initiatives and find where you can make an impact today.</p>
+                <div class="filters" id="filter-container">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="planting">Planting</button>
+                    <button class="filter-btn" data-filter="water">Water</button>
+                    <button class="filter-btn" data-filter="education">Education</button>
+                </div>
+            </div>
+            
+            <div class="program-list" id="program-list">
+                <!-- Data populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let map;
+        let markers = [];
+        let allProjects = [];
+
+        // 1. Initialize Map on window load
+        window.addEventListener('load', async () => {
+            
+            // Setup Leaflet Map centered somewhat globally
+            map = L.map('map', { zoomControl: false }).setView([20, 0], 2);
+            L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+            // Add standard OpenStreetMap tiles (Styled elegantly)
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+                subdomains: 'abcd',
+                maxZoom: 20
+            }).addTo(map);
+
+            try {
+                // Fetch Geo Data from Mock API
+                const res = await window.api.getMapData();
+                allProjects = res.data;
+                renderProjects(allProjects);
+                
+                // Hide loader
+                document.getElementById('loader').style.display = 'none';
+            } catch (err) {
+                console.error("Map Data Error:", err);
+            }
+        });
+
+        // 2. Render Sidebar Cards and Map Pins
+        function renderProjects(projects) {
+            const listEl = document.getElementById('program-list');
+            listEl.innerHTML = "";
+            
+            // Clear existing markers
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+
+            // Green Leaflet Icon Customization
+            const greenIcon = new L.Icon({
+                iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+                shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]
+            });
+
+            // Populate Map & List
+            projects.forEach((proj, index) => {
+                
+                // Create Sidebar Card
+                const card = document.createElement('div');
+                card.className = "program-card";
+                card.id = `card-${proj.id}`;
+                card.innerHTML = `
+                    <img src="${proj.img}" class="card-img" alt="${proj.name}">
+                    <div class="card-content">
+                        <span class="card-tag tag-${proj.type}">${proj.type}</span>
+                        <h3>${proj.name}</h3>
+                        <p>${proj.desc}</p>
+                        <button class="join-btn" onclick="alert('Routing to CRM Registration for ${proj.name}...')">Volunteer for this</button>
+                    </div>
+                `;
+
+                // Add flyTo interaction on card click
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.program-card').forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                    
+                    map.flyTo([proj.lat, proj.lng], 6, { duration: 1.5 });
+                    marker.openPopup();
+                });
+
+                listEl.appendChild(card);
+
+                // Create Map Marker
+                const marker = L.marker([proj.lat, proj.lng], {icon: greenIcon}).addTo(map);
+                
+                // Custom Popup Box Structure
+                const popupContent = `
+                    <img src="${proj.img}" class="popup-img">
+                    <div class="popup-text">
+                        <h3>${proj.name}</h3>
+                        <p>${proj.desc}</p>
+                        <a href="#" class="popup-btn">View Details</a>
+                    </div>
+                `;
+                marker.bindPopup(popupContent, { closeButton: false });
+
+                // Link Marker click back to Sidebar highlighting
+                marker.on('click', () => {
+                    document.querySelectorAll('.program-card').forEach(c => c.classList.remove('active'));
+                    const targetCard = document.getElementById(`card-${proj.id}`);
+                    targetCard.classList.add('active');
+                    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    map.flyTo([proj.lat, proj.lng], 6);
+                });
+
+                markers.push(marker);
+            });
+            
+            // Auto fit map bounds if there are markers
+            if(markers.length > 0) {
+                const group = new L.featureGroup(markers);
+                map.fitBounds(group.getBounds().pad(0.1));
+            }
+        }
+
+        // 3. Filter Logic
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                const targetBtn = e.target;
+                targetBtn.classList.add('active');
+
+                const filterType = targetBtn.getAttribute('data-filter');
+                if (filterType === 'all') {
+                    renderProjects(allProjects);
+                } else {
+                    const filtered = allProjects.filter(p => p.type === filterType);
+                    renderProjects(filtered);
+                }
+            });
+        });
+
+        // PWA Implementation
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => { navigator.serviceWorker.register('/service-worker.js'); });
+        }
+    </script>
+</body>
+</html>

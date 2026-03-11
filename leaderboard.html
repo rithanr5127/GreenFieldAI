@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenfield NGO - Global Leaderboard</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2d6a4f">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3202/3202926.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --secondary: #95d5b2;
+            --dark: #081c15;
+            --light: #f8f9fa;
+            --accent: #e76f51;
+            --text-main: #2b2d42;
+            --text-muted: #8d99ae;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--light); color: var(--text-main); font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+        h1, h2, h3, .logo { font-family: 'Playfair Display', serif; }
+        a { text-decoration: none; color: inherit; }
+
+        /* --- Minimal Navbar --- */
+        nav { background: white; padding: 1.2rem 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.05); z-index: 1000; position: fixed; width: 100%; top: 0; }
+        .logo { font-size: 1.8rem; font-weight: 700; color: var(--dark); }
+        .nav-links { display: flex; gap: 2rem; list-style: none; font-weight: 500; }
+        .nav-links a:hover { color: var(--primary); }
+
+        /* Header */
+        header { background: var(--dark); color: white; padding: 10rem 5% 5rem; text-align: center; }
+        header h1 { font-size: 3.5rem; margin-bottom: 1rem; color: var(--secondary); background: -webkit-linear-gradient(#95d5b2, #40916c); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;}
+        header p { font-size: 1.1rem; color: #ccc; max-width: 600px; margin: 0 auto; line-height: 1.6;}
+
+        /* Leaderboard Container */
+        .container { max-width: 1000px; margin: -3rem auto 4rem; padding: 0 5%; width: 100%; position: relative; z-index: 10; flex: 1; }
+        .board-card { background: white; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); padding: 2rem; }
+
+        .row { display: grid; grid-template-columns: 80px 2fr 1fr 1fr; align-items: center; padding: 1.5rem; border-bottom: 1px solid #f0f0f0; transition: 0.3s; }
+        .row:hover { background: #f8fcf9; transform: scale(1.02); border-radius: 8px; border-bottom-color: transparent; box-shadow: 0 10px 20px rgba(45, 106, 79, 0.05);}
+        .row:last-child { border-bottom: none; }
+        
+        .row-header { font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; border-bottom: 2px solid #eaeaea; padding-bottom: 1rem; }
+        .row-header:hover { background: none; transform: none; box-shadow: none;}
+
+        .rank { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+        .rank.top-1 { color: #f1c40f; font-size: 2rem; }
+        .rank.top-2 { color: #95a5a6; font-size: 1.8rem; }
+        .rank.top-3 { color: #cd7f32; font-size: 1.6rem; }
+
+        .user-name { font-weight: 600; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
+        .badge { font-size: 0.9rem; background: #fff3e0; color: #e65100; padding: 2px 8px; border-radius: 12px; }
+        
+        .stat-val { font-family: 'Inter'; font-weight: 600; font-size: 1.1rem; }
+        .trees-val { color: var(--primary); }
+        .money-val { color: var(--text-main); }
+
+        #loader { text-align: center; padding: 4rem; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 768px) {
+            .row { grid-template-columns: 50px 1fr 80px; gap: 10px; }
+            .col-trees { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <script src="api.js"></script>
+
+    <nav>
+        <a href="index.html" class="logo">Greenfield.</a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="programs.html">Programs Map</a></li>
+            <li><a href="leaderboard.html" style="color: var(--primary);">Global Board</a></li>
+        </ul>
+        <a href="dashboard.html" style="font-weight: 600; color: var(--dark);">My Dashboard</a>
+    </nav>
+
+    <header>
+        <h1>Global Leaderboard</h1>
+        <p>Recognizing the top network contributors creating massive ecological impact worldwide from our distributed database.</p>
+    </header>
+
+    <div class="container">
+        <div class="board-card">
+            
+            <div class="row row-header">
+                <div>Rank</div>
+                <div>Member</div>
+                <div class="col-trees">Trees Planted</div>
+                <div>Lifetime Impact</div>
+            </div>
+
+            <div id="loader">
+                <div class="spinner"></div>
+                <p style="color: var(--text-muted); font-weight: 500;">Securely Fetching Network Ranks...</p>
+            </div>
+
+            <div id="lb-body">
+                <!-- Dynamically Populated by API -->
+            </div>
+
+            <div id="empty-state" style="display:none; text-align:center; padding: 4rem 0;">
+                <p style="font-size: 1.2rem; color: var(--text-muted);">No global contributions recorded yet. Be the first!</p>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', async () => {
+            try {
+                // Fetch the Top 10 sorted array natively from our localStorage API simulator
+                const res = await window.api.getLeaderboard();
+                const users = res.data;
+                const tbody = document.getElementById('lb-body');
+                const loader = document.getElementById('loader');
+                
+                loader.style.display = 'none';
+
+                if(users.length === 0) {
+                    document.getElementById('empty-state').style.display = 'block';
+                    return;
+                }
+
+                users.forEach(u => {
+                    const row = document.createElement('div');
+                    row.className = 'row';
+                    
+                    let rankClass = "rank ";
+                    if(u.rank === 1) rankClass += "top-1";
+                    else if(u.rank === 2) rankClass += "top-2";
+                    else if(u.rank === 3) rankClass += "top-3";
+
+                    let badgeHtml = u.badges.length > 0 ? `<span class="badge">${u.badges[u.badges.length - 1]}</span>` : '';
+
+                    row.innerHTML = `
+                        <div class="${rankClass}">#${u.rank}</div>
+                        <div class="user-name">
+                            ${u.name} 
+                            ${badgeHtml}
+                        </div>
+                        <div class="stat-val trees-val col-trees">+${u.trees.toLocaleString()}</div>
+                        <div class="stat-val money-val">$${u.donated.toLocaleString()}</div>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+            } catch(e) {
+                console.error("Leaderboard UI Error", e);
+                document.getElementById('loader').innerHTML = "<p style='color:red;'>Failed to sync with global datastore.</p>";
+            }
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => { navigator.serviceWorker.register('/service-worker.js'); });
+        }
+    </script>
+</body>
+</html>
